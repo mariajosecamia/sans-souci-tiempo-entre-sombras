@@ -410,6 +410,7 @@ export const ROOMS: Record<string, RoomDef> = {
             { t: 'anim', anim: 'use' }, { t: 'take', item: 'vela_encendida' }, { t: 'event', id: 'library_anomaly' },
             { t: 'flag', k: 'anomaly1' }, { t: 'era', era: 'abandono' }, { t: 'give', item: 'vela' },
             say('…'), say('Esto no es la biblioteca. O sí, pero dentro de muchos años. Llueve adentro.'),
+            say('Si la casa se quiebra así, quizás la cámara también vea lo que no está. Las placas no mienten.'),
             { t: 'note', id: 'anomalia1' },
           ],
         },

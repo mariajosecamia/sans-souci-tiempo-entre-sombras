@@ -3,6 +3,9 @@ import { Sim, playToClockRoom } from './sim';
 import { ENDINGS } from '../src/narrative/endings';
 import { currentObjectives } from '../src/narrative/journal';
 import { MYSTERIES } from '../src/narrative/clues';
+import { PLATES } from '../src/data/responses';
+import { DOCS } from '../src/data/documents';
+import { ROOMS } from '../src/data/rooms';
 
 describe('recorrido completo', () => {
   it('se puede llegar a la sala del reloj', () => {
@@ -35,8 +38,24 @@ describe('recorrido completo', () => {
 
   it('el mapa de pistas: al llegar al final, todos los misterios están resueltos y con sus pistas', () => {
     const g = playToClockRoom();
-    const missing = MYSTERIES.flatMap((m) => [...(m.solved(g.s) ? [] : [`${m.id} sin resolver`]), ...m.clues.filter((c) => !c.found(g.s)).map((c) => `${m.id}:${c.id}`)]);
+    const missing = MYSTERIES.flatMap((m) => [...(m.solved(g.s) ? [] : [`${m.id} sin resolver`]), ...m.clues.filter((c) => !c.extra && !c.found(g.s)).map((c) => `${m.id}:${c.id}`)]);
     expect(missing).toEqual([]);
+  });
+
+  it('la cámara revela placas con pistas extra, una vez por lugar', () => {
+    for (const [spot, pl] of Object.entries(PLATES)) {
+      expect(DOCS[pl.doc], pl.doc).toBeTruthy();
+      expect(Object.values(ROOMS).some((r) => r.hotspots.some((h) => h.id === spot)), spot).toBe(true);
+    }
+    const g = new Sim();
+    g.s.room = 'hall';
+    g.use('camara', 'reloj_pie');
+    expect(g.s.docs).toContain('placa_reloj');
+    const reloj = MYSTERIES.find((m) => m.id === 'reloj')!;
+    expect(reloj.clues.find((c) => c.id === 'placa')!.found(g.s)).toBe(true);
+    const n = g.s.docs.length;
+    g.use('camara', 'reloj_pie');
+    expect(g.s.docs.length).toBe(n);
   });
 
   it('el mapa de pistas aparece desde el primer misterio', () => {

@@ -2,7 +2,7 @@ import type { ItemDef } from '../systems/types';
 
 export const ITEMS: Record<string, ItemDef> = {
   camara: { id: 'camara', name: 'Cámara de fuelle', icon: 'camara',
-    desc: 'Mi Kodak plegable. Doce placas, un fuelle que huele a cuero viejo y la costumbre de mirar el mundo en rectángulos.' },
+    desc: 'Mi Kodak plegable. Doce placas, un fuelle que huele a cuero viejo y la costumbre de mirar el mundo en rectángulos. En esta casa, la placa a veces ve lo que el ojo no.' },
   carta_anonima: { id: 'carta_anonima', name: 'Carta sin remitente', icon: 'carta',
     desc: 'Llegó al puesto hace dos semanas. Ni firma ni remitente: tres velas, un cuervo dibujado a pluma y una dirección. "Belle Ombre. Camino a la sierra."' },
   nota_jeanne: { id: 'nota_jeanne', name: 'Nota de mamá', icon: 'nota',

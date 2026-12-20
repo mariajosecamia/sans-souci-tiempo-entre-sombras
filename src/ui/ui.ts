@@ -434,11 +434,13 @@ export class UI {
   /** Una tarjeta del tablero: el misterio y sus pistas (las que faltan, borrosas, con una idea de dónde buscar). */
   mysteryCard(m: Mystery, s: GameState, compact = false): HTMLElement {
     const solved = m.solved(s);
-    const got = m.clues.filter((c) => c.found(s)).length;
-    const e = $(`<div class="entry clues ${solved ? 'solved' : ''}"><h3>${compact ? L('Lo que sé', 'What I know') : esc(t(m.title))} <span class="count">${got} / ${m.clues.length}${solved ? ' · ' + L('resuelto', 'solved') : ''}</span></h3><ul></ul></div>`);
+    const main = m.clues.filter((c) => !c.extra);
+    const got = main.filter((c) => c.found(s)).length;
+    const e = $(`<div class="entry clues ${solved ? 'solved' : ''}"><h3>${compact ? L('Lo que sé', 'What I know') : esc(t(m.title))} <span class="count">${got} / ${main.length}${solved ? ' · ' + L('resuelto', 'solved') : ''}</span></h3><ul></ul></div>`);
     const ul = e.querySelector('ul')!;
     for (const c of m.clues) {
       const ok = c.found(s);
+      if (c.extra && !ok) continue;
       ul.appendChild($(`<li class="${ok ? 'ok' : 'miss'}">${ok ? esc(t(c.text)) : `${L('Falta una pista', 'A clue is missing')} · <i>${esc(t(c.where))}</i>`}</li>`));
     }
     return e;
@@ -458,7 +460,7 @@ export class UI {
       const known = s.visited.includes(id) || s.room === id;
       // pistas de esta sala: encontradas (✶) y pendientes de misterios ya abiertos (?)
       let got = 0, miss = 0;
-      for (const mm of MYSTERIES) if (mm.shown(s) && !mm.solved(s)) for (const c of mm.clues) if (c.room === id) { if (c.found(s)) got++; else miss++; }
+      for (const mm of MYSTERIES) if (mm.shown(s) && !mm.solved(s)) for (const c of mm.clues) if (c.room === id && (!c.extra || c.found(s))) { if (c.found(s)) got++; else miss++; }
       const pins = known && (got || miss) ? `<span class="pins">${'✶'.repeat(got)}${'?'.repeat(miss)}</span>` : '';
       const el = $(`<div class="r ${known ? '' : 'unk'} ${s.room === id ? 'here' : ''}" style="left:${x}%;top:${y}%;width:${w}%;height:${h}%">${known ? esc(t(PLACES[id])) : '?'}${pins}</div>`);
       m.appendChild(el);

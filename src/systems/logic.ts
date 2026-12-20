@@ -3,7 +3,7 @@
 import type { Action, Effect, GameState, Hotspot, RoomDef, Verb } from './types';
 import { ROOMS } from '../data/rooms';
 import { ITEMS } from '../data/items';
-import { ON_SPOT, ON_ANY, ON_PERSON } from '../data/responses';
+import { ON_SPOT, ON_ANY, ON_PERSON, PLATES } from '../data/responses';
 import type { Era } from '../core/palette';
 
 const say = (text: string): Effect => ({ t: 'say', text, who: 'elena' });
@@ -51,6 +51,11 @@ export function interact(h: Hotspot, verb: Verb | 'exit', s: GameState, item?: s
     const ui = h.useItem?.[item];
     if (ui) return run(ui, s);
     if (h.exit && !h.exit.when?.(s) && h.exit.locked && item.startsWith('llave')) return run(h.exit.locked, s);
+    const plate = item === 'camara' ? PLATES[h.id] : undefined;
+    if (plate && !s.flags[`photo_${h.id}`]) return [
+      { t: 'anim', anim: 'use' }, { t: 'sfx', id: 'shutter' }, { t: 'flash', color: '#ffffff' }, { t: 'flag', k: `photo_${h.id}` },
+      say(plate.line), { t: 'sfx', id: 'memory' }, { t: 'doc', id: plate.doc },
+    ];
     const own = ON_SPOT[h.npc ?? h.id]?.[item] ?? ON_SPOT[h.id]?.[item];
     if (own && item === 'camara') return [{ t: 'anim', anim: 'use' }, { t: 'sfx', id: 'shutter' }, { t: 'flash', color: '#ffffff' }, say(own)];
     if (own) return [say(own)];

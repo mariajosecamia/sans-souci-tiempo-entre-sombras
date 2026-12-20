@@ -12,6 +12,8 @@ export interface Clue {
   /** Sala donde se encuentra (para marcarla en el mapa). */
   room: string;
   found: (s: GameState) => boolean;
+  /** Pista extra (una placa de la cámara): no cuenta en el total y sólo aparece cuando se encuentra. */
+  extra?: boolean;
 }
 
 export interface Mystery {
@@ -44,6 +46,7 @@ export const MYSTERIES: Mystery[] = [
       { id: 'hora', room: 'biblioteca', text: 'Isabel murió a las cuatro menos veinte. Aurelio detuvo el reloj del hall a esa hora.', where: 'Un diario escondido en la biblioteca, en el otro tiempo', found: (s) => s.notes.includes('hora') || s.docs.includes('diario_aurelio') },
       { id: 'trabado', room: 'hall', text: 'Las agujas están trabadas, duras como clavos. Necesitan aceite.', where: 'El reloj mismo', found: (s) => flag(s, 'clockStuck') || flag(s, 'clockOiled') },
       { id: 'aceitera', room: 'jardin', text: 'Anselmo dejó una aceitera de pico largo sobre los trapos de la carretilla.', where: 'El jardín', found: (s) => flag(s, 'tookOil') },
+      { id: 'placa', room: 'hall', extra: true, text: 'En una placa, el reloj anda y marca las cuatro menos veinte. Una niña lo mira.', where: 'Una foto del reloj', found: (s) => s.docs.includes('placa_reloj') },
     ],
   },
   {
@@ -61,6 +64,7 @@ export const MYSTERIES: Mystery[] = [
       { id: 'pantalla', room: 'infantil', text: 'El teatrito necesita una luz detrás de la pantalla. Cinco figuras: sol, luna, cuervo, llave y casa.', where: 'El cuarto de Isabel', found: (s) => flag(s, 'sawTheatre') || flag(s, 'theatreSolved') },
       { id: 'dibujo', room: 'infantil', text: 'Isabel dibujó "lo que papá esconde": luna arriba, cuervo en el medio, llave abajo.', where: 'Detrás del papel tapiz, en el abandono', found: dibujo },
       { id: 'vela', room: 'hall', text: 'La vela de la biblioteca volvió a mi estuche, apagada. Con los fósforos la enciendo de nuevo.', where: 'El estuche', found: (s) => (has(s, 'vela') || has(s, 'vela_encendida') || flag(s, 'theatreSolved')) && has(s, 'fosforos') },
+      { id: 'placa', room: 'infantil', extra: true, text: 'En una placa, la pantalla del teatrito muestra tres sombras: luna arriba, pájaro en el medio, llave abajo.', where: 'Una foto del teatrito', found: (s) => s.docs.includes('placa_teatro') },
     ],
   },
   {
@@ -85,6 +89,7 @@ export const MYSTERIES: Mystery[] = [
       { id: 'plano', room: 'estudio', text: 'En el plano de la casa, una flecha va de la chimenea del salón a una sala bajo tierra: "La entrada canta".', where: 'Un plano enmarcado en el estudio', found: (s) => s.notes.includes('plano') },
       { id: 'melodia', room: 'infantil', text: 'La caja de música tocó cuatro notas: MI, DO, RE, SOL.', where: 'La caja de música de Isabel', found: (s) => s.docs.includes('melodia') },
       { id: 'pleyel', room: 'salon', text: 'El piano del salón está junto a esa chimenea, perfectamente afinado.', where: 'El salón', found: (s) => s.visited.includes('salon') },
+      { id: 'placa', room: 'salon', extra: true, text: 'En una placa, alguien escribió en cuatro teclas del piano: MI, DO, RE, SOL. "Para que se abra."', where: 'Una foto del piano', found: (s) => s.docs.includes('placa_piano') },
     ],
   },
   {
@@ -100,6 +105,7 @@ export const MYSTERIES: Mystery[] = [
       { id: 'tictac', room: 'sotano', text: 'En el sótano, detrás de la pared del fondo, suena un tic-tac lento.', where: 'El sótano', found: (s) => s.visited.includes('sotano') },
       { id: 'reflejo', room: 'sotano', text: 'En el sótano abandonado, el agua refleja una puerta que no está en la pared.', where: 'El sótano, en el otro tiempo', found: (s) => flag(s, 'sawReflection') || flag(s, 'enteredVoid') },
       { id: 'pieza', room: 'sotano', text: 'Mamá escondió una pieza del reloj en el archivo. Sin ella no tiene sentido cruzar.', where: 'El archivo del sótano', found: (s) => has(s, 'engranaje') || flag(s, 'enteredVoid') },
+      { id: 'placa', room: 'sotano', extra: true, text: 'En una placa, la pared del sótano tiene una puerta con una esfera de reloj. Le falta una rueda dentada.', where: 'Una foto de la pared', found: (s) => s.docs.includes('placa_pared') },
     ],
   },
 ];

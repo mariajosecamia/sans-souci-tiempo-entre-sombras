@@ -917,8 +917,10 @@ export class WorldScene extends Phaser.Scene {
     const fresh = foundClues(this.s).filter((c) => !cluesBefore.has(c));
     const m = fresh.length ? MYSTERIES.find((x) => x.id === fresh[0].split(':')[0]) : undefined;
     if (m && m.shown(this.s)) {
-      const got = m.clues.filter((c) => c.found(this.s)).length;
-      this.ui.toast(`${L('Pista nueva', 'New clue')}: ${t(m.title)} (${got}/${m.clues.length})`, 3200);
+      const main = m.clues.filter((c) => !c.extra);
+      const got = main.filter((c) => c.found(this.s)).length;
+      const isPlate = m.clues.find((c) => `${m.id}:${c.id}` === fresh[0])?.extra;
+      this.ui.toast(isPlate ? `${L('Pista en la placa', 'Clue on the plate')}: ${t(m.title)}` : `${L('Pista nueva', 'New clue')}: ${t(m.title)} (${got}/${main.length})`, 3200);
     }
   }
 

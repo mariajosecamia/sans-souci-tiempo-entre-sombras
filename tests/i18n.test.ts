@@ -9,7 +9,7 @@ import { DIALOGS, SPEAKERS } from '../src/dialogue/dialogues';
 import { ROOMS } from '../src/data/rooms';
 import { MYSTERIES } from '../src/narrative/clues';
 import { INTERLUDES } from '../src/narrative/interludes';
-import { ON_SPOT, ON_ANY, ON_PERSON } from '../src/data/responses';
+import { ON_SPOT, ON_ANY, ON_PERSON, PLATES } from '../src/data/responses';
 import { playToClockRoom } from './sim';
 
 /** Textos que no cambian entre idiomas (nombres propios, notas musicales). */
@@ -31,7 +31,7 @@ describe('inglés', () => {
     }
     for (const s of Object.values(SPEAKERS)) texts.push(s.name);
     for (const i of INTERLUDES) texts.push(...i.text);
-    texts.push(ON_PERSON, ...Object.values(ON_ANY), ...Object.values(ON_SPOT).flatMap((o) => Object.values(o)));
+    texts.push(ON_PERSON, ...Object.values(PLATES).map((p) => p.line), ...Object.values(ON_ANY), ...Object.values(ON_SPOT).flatMap((o) => Object.values(o)));
     for (const m of MYSTERIES) { texts.push(m.title); for (const c of m.clues) texts.push(c.text, c.where); }
     for (const r of Object.values(ROOMS)) { texts.push(r.name); for (const h of r.hotspots) if (typeof h.name === 'string') texts.push(h.name); }
     expect(missing(texts)).toEqual([]);

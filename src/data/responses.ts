@@ -56,3 +56,13 @@ export const ON_ANY: Record<string, string> = {
 
 /** Con una persona y un objeto sin respuesta propia. */
 export const ON_PERSON = 'No creo que le interese.';
+
+/** Placas que guardan otra cosa: la cámara de Elena ve, en algunos lugares, lo que la casa esconde.
+ *  Son pistas extra (opcionales): la primera foto en cada lugar revela una placa que queda en el diario. */
+export const PLATES: Record<string, { doc: string; line: string }> = {
+  reloj_pie: { doc: 'placa_reloj', line: 'Click. En el visor, por un instante, el péndulo se mueve.' },
+  teatro: { doc: 'placa_teatro', line: 'Click. En el visor, la pantalla de papel está encendida, aunque acá no hay ninguna luz.' },
+  piano: { doc: 'placa_piano', line: 'Click. En el visor hay una mano chiquita sobre las teclas. Bajo la cámara y no hay nadie.' },
+  pared_fondo: { doc: 'placa_pared', line: 'Click. En el visor, la pared tiene una puerta. Con los ojos, no.' },
+  retrato_familiar: { doc: 'placa_retrato', line: 'Click. En el visor, el borde doblado del cuadro está desplegado. Hay alguien ahí.' },
+};
