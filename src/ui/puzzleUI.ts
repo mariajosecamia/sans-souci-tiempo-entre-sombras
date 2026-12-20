@@ -5,6 +5,8 @@ import { ICONS } from './icons';
 import { SYMBOLS, THEATRE_FIGURES, NOTES_ES, checkPuzzle } from '../puzzles/puzzles';
 import { audio } from '../audio/audio';
 import { t } from '../i18n/i18n';
+import type { GameState } from '../systems/types';
+import { mysteryOfPuzzle } from '../narrative/clues';
 
 const h = (html: string): HTMLElement => {
   const t = document.createElement('template');
@@ -12,7 +14,8 @@ const h = (html: string): HTMLElement => {
   return t.content.firstElementChild as HTMLElement;
 };
 
-export function openPuzzle(ui: UI, id: PuzzleId): Promise<boolean> {
+export function openPuzzle(ui: UI, id: PuzzleId, s?: GameState): Promise<boolean> {
+  known = s ? { id, s } : null;
   switch (id) {
     case 'clock': return clock(ui);
     case 'symbols': return discs(ui, 'symbols', 'El cajón de los discos', 'Tres discos de bronce. Cada uno gira entre seis símbolos grabados.', [...SYMBOLS]);
@@ -21,8 +24,13 @@ export function openPuzzle(ui: UI, id: PuzzleId): Promise<boolean> {
   }
 }
 
+// lo que Elena ya sabe del acertijo que se está abriendo: se muestra arriba, como notas del diario
+let known: { id: PuzzleId; s: GameState } | null = null;
+
 function frame(ui: UI, title: string, intro: string): { el: HTMLElement; body: HTMLElement; done: (ok: boolean) => void; result: Promise<boolean> } {
   const el = h(`<div class="sheet paper puzzle"><h1>${t(title)}</h1><p><i>${t(intro)}</i></p><div class="pz"></div></div>`);
+  const mys = known && mysteryOfPuzzle(known.id);
+  if (known && mys) { const c = ui.mysteryCard(mys, known.s, true); c.classList.add('clues'); const box = h(`<div class="journal clues"></div>`); box.appendChild(c); el.insertBefore(box, el.querySelector('.pz')); }
   const m = ui.modal(el);
   let ok = false;
   const result = m.closed.then(() => ok);

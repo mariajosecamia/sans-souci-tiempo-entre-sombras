@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { Sim, playToClockRoom } from './sim';
 import { ENDINGS } from '../src/narrative/endings';
 import { currentObjectives } from '../src/narrative/journal';
+import { MYSTERIES } from '../src/narrative/clues';
 
 describe('recorrido completo', () => {
   it('se puede llegar a la sala del reloj', () => {
@@ -30,6 +31,17 @@ describe('recorrido completo', () => {
     g.prefer = ['Fotografiar'];
     g.use('engranaje', 'reloj_grande');
     expect(g.s.ending).not.toBe('placa');
+  });
+
+  it('el mapa de pistas: al llegar al final, todos los misterios están resueltos y con sus pistas', () => {
+    const g = playToClockRoom();
+    const missing = MYSTERIES.flatMap((m) => [...(m.solved(g.s) ? [] : [`${m.id} sin resolver`]), ...m.clues.filter((c) => !c.found(g.s)).map((c) => `${m.id}:${c.id}`)]);
+    expect(missing).toEqual([]);
+  });
+
+  it('el mapa de pistas aparece desde el primer misterio', () => {
+    const g = new Sim();
+    expect(MYSTERIES.filter((m) => m.shown(g.s))).toEqual([]);
   });
 
   it('siempre hay al menos un objetivo con pistas', () => {

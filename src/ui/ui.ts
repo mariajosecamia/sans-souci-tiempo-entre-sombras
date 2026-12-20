@@ -8,6 +8,7 @@ import { drawIcon } from '../art/props';
 import { drawPortrait } from '../art/characters';
 import type { GameState, Verb } from '../systems/types';
 import { NOTES, OBJECTIVES, currentObjectives, CHAPTERS, chapterOf, PLACES, LEMA } from '../narrative/journal';
+import { MYSTERIES, type Mystery } from '../narrative/clues';
 import { Options } from '../persistence/save';
 import { TITLE, VERSION } from '../core/config';
 import { audio } from '../audio/audio';
@@ -367,7 +368,7 @@ export class UI {
   // ---------------------------------------------------------------- diario
   journal(s: GameState, tab = 'objetivos'): Promise<void> {
     const el = $(`<div class="sheet paper"><h1>${L('Diario de investigación', 'Investigation journal')}</h1><div class="journal"><div class="tabs"></div><div class="content"></div></div></div>`);
-    const tabs: [string, string][] = [['objetivos', L('Objetivos', 'Objectives')], ['notas', L('Notas', 'Notes')], ['personas', L('Personas', 'People')], ['documentos', L('Documentos', 'Documents')], ['lugares', L('Mapa', 'Map')], ['recuerdos', L('Recuerdos', 'Memories')], ['cronologia', L('Cronología', 'Timeline')]];
+    const tabs: [string, string][] = [['objetivos', L('Objetivos', 'Objectives')], ['pistas', L('Pistas reunidas', 'Clues gathered')], ['notas', L('Notas', 'Notes')], ['personas', L('Personas', 'People')], ['documentos', L('Documentos', 'Documents')], ['lugares', L('Mapa', 'Map')], ['recuerdos', L('Recuerdos', 'Memories')], ['cronologia', L('Cronología', 'Timeline')]];
     const tb = el.querySelector('.tabs')!, content = el.querySelector('.content') as HTMLElement;
     const show = (tab: string) => {
       tb.querySelectorAll('button').forEach((b) => b.classList.toggle('on', (b as HTMLElement).dataset.t === tab));
@@ -391,6 +392,12 @@ export class UI {
           e.querySelector('h3')!.addEventListener('click', () => this.showDoc(d));
           content.appendChild(e);
         });
+      }
+      if (tab === 'pistas') {
+        const ms = MYSTERIES.filter((m) => m.shown(s));
+        if (!ms.length) content.appendChild($(`<p><i>${L('Todavía no encontré ningún misterio que resolver.', 'I haven\'t found any mystery to solve yet.')}</i></p>`));
+        // primero lo que falta resolver, después lo resuelto
+        [...ms.filter((m) => !m.solved(s)), ...ms.filter((m) => m.solved(s))].forEach((m) => content.appendChild(this.mysteryCard(m, s)));
       }
       if (tab === 'lugares') content.appendChild(this.map(s));
       if (tab === 'recuerdos') {
@@ -424,6 +431,19 @@ export class UI {
     return this.modal(el).closed;
   }
 
+  /** Una tarjeta del tablero: el misterio y sus pistas (las que faltan, borrosas, con una idea de dónde buscar). */
+  mysteryCard(m: Mystery, s: GameState, compact = false): HTMLElement {
+    const solved = m.solved(s);
+    const got = m.clues.filter((c) => c.found(s)).length;
+    const e = $(`<div class="entry clues ${solved ? 'solved' : ''}"><h3>${compact ? L('Lo que sé', 'What I know') : esc(t(m.title))} <span class="count">${got} / ${m.clues.length}${solved ? ' · ' + L('resuelto', 'solved') : ''}</span></h3><ul></ul></div>`);
+    const ul = e.querySelector('ul')!;
+    for (const c of m.clues) {
+      const ok = c.found(s);
+      ul.appendChild($(`<li class="${ok ? 'ok' : 'miss'}">${ok ? esc(t(c.text)) : `${L('Falta una pista', 'A clue is missing')} · <i>${esc(t(c.where))}</i>`}</li>`));
+    }
+    return e;
+  }
+
   private map(s: GameState): HTMLElement {
     const m = $(`<div class="map"></div>`);
     const R: [string, number, number, number, number][] = [
@@ -432,10 +452,15 @@ export class UI {
       ['sotano', 2, 56, 40, 12], ['reloj', 44, 56, 24, 12],
       ['jardin', 20, 74, 50, 12], ['invernadero', 72, 74, 26, 12], ['entrada', 30, 90, 30, 9],
     ];
+    m.appendChild($(`<div style="position:absolute;right:0;bottom:-6%;font-style:italic;opacity:.75">✶ ${L('pista encontrada', 'clue found')} · ? ${L('pista que falta en ese lugar', 'clue still missing there')}</div>`));
     m.appendChild($(`<div style="position:absolute;left:0;top:18%;font-family:var(--fell);font-style:italic;opacity:.6">${L('planta alta', 'upper floor')} ↑</div>`));
     for (const [id, x, y, w, h] of R) {
       const known = s.visited.includes(id) || s.room === id;
-      const el = $(`<div class="r ${known ? '' : 'unk'} ${s.room === id ? 'here' : ''}" style="left:${x}%;top:${y}%;width:${w}%;height:${h}%">${known ? esc(t(PLACES[id])) : '?'}</div>`);
+      // pistas de esta sala: encontradas (✶) y pendientes de misterios ya abiertos (?)
+      let got = 0, miss = 0;
+      for (const mm of MYSTERIES) if (mm.shown(s) && !mm.solved(s)) for (const c of mm.clues) if (c.room === id) { if (c.found(s)) got++; else miss++; }
+      const pins = known && (got || miss) ? `<span class="pins">${'✶'.repeat(got)}${'?'.repeat(miss)}</span>` : '';
+      const el = $(`<div class="r ${known ? '' : 'unk'} ${s.room === id ? 'here' : ''}" style="left:${x}%;top:${y}%;width:${w}%;height:${h}%">${known ? esc(t(PLACES[id])) : '?'}${pins}</div>`);
       m.appendChild(el);
     }
     return m;

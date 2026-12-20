@@ -33,7 +33,7 @@ export const ITEMS: Record<string, ItemDef> = {
     desc: 'Un dibujo a crayón: una luna, un pájaro negro y una llave, uno debajo del otro, proyectados en una pared.' },
   llave_caja: { id: 'llave_caja', name: 'Llave de la caja de música', icon: 'llave_chica',
     desc: 'Una llavecita de cuerda, dorada, con forma de mariposa.' },
-  cinta: { id: 'cinta', name: 'Cinta azul', icon: 'cinta',
+  cinta: { id: 'cinta', name: 'Cinta celeste', icon: 'cinta',
     desc: 'Una cinta de raso celeste. Estaba en el doble fondo de la caja de música. Todavía huele a jabón de lavanda.' },
   llave_archivo: { id: 'llave_archivo', name: 'Llave del archivo', icon: 'llave',
     desc: 'La llave que Anselmo llevaba colgada del cuello desde hace once años.' },

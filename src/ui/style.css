@@ -111,7 +111,7 @@ body.big #say .text { font-size: calc(var(--u)*42); }
 
 /* modales */
 .modal { position: absolute; inset: 0; background: rgba(10,8,6,.72); display: flex; align-items: center; justify-content: center; animation: fade .25s; }
-@keyframes fade { from { opacity: 0; } }
+@keyframes fade { from { opacity: 0; } to { opacity: 1; } }
 .sheet { width: min(94%, calc(var(--u)*1400)); max-height: 90%; overflow: auto; padding: calc(var(--u)*40) calc(var(--u)*56); position: relative; }
 .sheet h1, .sheet h2 { font-family: var(--fell); font-weight: normal; margin: 0 0 calc(var(--u)*14); }
 .sheet h1 { font-size: calc(var(--u)*56); }
@@ -308,3 +308,17 @@ body.big #say .text { font-size: calc(var(--u)*42); }
 .ending { background: radial-gradient(ellipse at 50% 45%, rgba(10,8,6,.45), rgba(10,8,6,.82) 75%); }
 .ending h1::after { content: ''; display: block; width: calc(var(--u)*420); height: calc(var(--u)*22); margin: calc(var(--u)*14) auto 0; opacity: .8;
   background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 520 26'><g fill='none' stroke='%23c9b78f' stroke-width='1.4' stroke-linecap='round'><path d='M10 13 H215'/><path d='M305 13 H510'/><path d='M215 13 c10 -10 25 -10 30 0 c5 10 20 10 30 0 c5 -10 20 -10 30 0'/><circle cx='260' cy='13' r='3' fill='%23c9b78f'/></g></svg>") no-repeat center / contain; }
+
+/* tablero de pistas */
+.journal .entry.clues h3 .count { font-size: .62em; color: var(--ink2); opacity: .8; margin-left: .4em; }
+.journal .entry.clues ul { margin: calc(var(--u)*6) 0 0; padding-left: calc(var(--u)*30); }
+.journal .entry.clues li { margin: calc(var(--u)*6) 0; line-height: 1.35; }
+.journal .entry.clues li.ok::marker { content: '✶  '; color: var(--bordo); }
+.journal .entry.clues li.miss { opacity: .5; }
+.journal .entry.clues li.miss::marker { content: '?  '; }
+.journal .entry.clues.solved { opacity: .6; }
+.map .r .pins { display: block; color: var(--bordo); letter-spacing: .15em; font-size: .9em; }
+.puzzle .clues { text-align: left; max-width: calc(var(--u)*900); margin: 0 auto calc(var(--u)*14); font-size: calc(var(--u)*24); }
+.puzzle .clues h3 { font-size: calc(var(--u)*28); }
+.puzzle .journal.clues { display: block; min-height: 0; }
+.puzzle .journal.clues .entry { margin-bottom: calc(var(--u)*8); }
