@@ -12,7 +12,7 @@ const quinqueLit = (s: GameState) => flag(s, 'quinqueLit');
 
 function fragment(id: string, rect: [number, number, number, number], era: '1920' | 'abandono', doc: string, extra?: (s: GameState) => boolean): Hotspot {
   return {
-    id: 'frag_' + id, name: 'Destello de tinta', rect, eras: [era], prop: 'fragmento',
+    id: 'frag_' + id, name: 'Un recuerdo', rect, eras: [era], prop: 'fragmento',
     walk: [rect[0] + rect[2] / 2, 640],
     when: (s) => !s.fragments.includes(id) && (extra ? extra(s) : true),
     look: [say('Una mancha de tinta que flota en el aire, como una gota que se niega a caer.')],
@@ -29,6 +29,7 @@ function anselmoComes(): Effect[] {
     { t: 'event', id: 'anselmo_gate' },
     { t: 'dialog', id: 'anselmo_porton' },
     { t: 'sfx', id: 'unlock' }, { t: 'sfx', id: 'chain' }, narr('Anselmo destraba el candado con una llave larga. La cadena cae al barro. El portón se abre con un quejido.'), { t: 'sfx', id: 'gate' },
+    { t: 'event', id: 'temp_fade' },
   ];
 }
 function callAnselmo(line: string): Effect[] {
@@ -54,7 +55,7 @@ export const ROOMS: Record<string, RoomDef> = {
         id: 'porton', name: 'Portón de hierro', rect: [800, 140, 540, 440], walk: [1070, 640],
         look: (s) => [say(flag(s, 'gateOpen') ? 'Abierto. Del otro lado, el jardín se hunde en la niebla.' : 'Hierro forjado, con un monograma: una V entrelazada con una S. Cerrado con cadena.')],
         exit: {
-          to: 'jardin', at: [80, 670], when: (s) => flag(s, 'gateOpen'),
+          to: 'jardin', at: [220, 692], when: (s) => flag(s, 'gateOpen'),
           locked: () => callAnselmo('Sacudo el portón. La cadena golpea contra los barrotes y el candado suena como una campana rota.'),
         },
       },
@@ -96,8 +97,8 @@ export const ROOMS: Record<string, RoomDef> = {
   jardin: {
     id: 'jardin', name: 'Jardín y fachada', width: 1765, outdoor: true, ambience: 'rain-out',
     floor: [[20, 608], [1420, 608], [1440, 658], [1745, 668], [1750, 712], [15, 712]],
-    scale: [608, 0.38, 712, 0.62],
-    spawn: [80, 670],
+    scale: [608, 0.40, 712, 0.80],
+    spawn: [220, 692],
     fracture: quinqueLit,
     hotspots: [
       {
@@ -160,7 +161,7 @@ export const ROOMS: Record<string, RoomDef> = {
     id: 'invernadero', name: 'Invernadero', width: 1280, ambience: 'greenhouse',
     // Coordenadas sobre la ilustración pintada (public/art/invernadero-*.webp, 1279×720).
     floor: [[25, 640], [1270, 632], [1279, 716], [0, 716]],
-    scale: [632, 0.95, 716, 1.05],
+    scale: [632, 0.88, 716, 0.97],
     spawn: [170, 685],
     fracture: quinqueLit,
     hotspots: [
@@ -190,9 +191,7 @@ export const ROOMS: Record<string, RoomDef> = {
         id: 'querosen', name: 'Lata de querosén', rect: [983, 512, 92, 133], walk: [945, 690], prop: 'lata', eras: ['1920'],
         when: (s) => !flag(s, 'tookKerosene'),
         look: [say('Una lata de querosén "Ancla", al lado de la maceta grande.')],
-        take: (s) => (flag(s, 'askedKerosene') || flag(s, 'anomaly1'))
-          ? [{ t: 'anim', anim: 'pickup' }, { t: 'give', item: 'querosen' }, { t: 'flag', k: 'tookKerosene' }, { t: 'sfx', id: 'pickup' }, say('Queda un resto. Alcanza.')]
-          : [say('No tengo para qué cargar con eso. Todavía.')],
+        take: [{ t: 'anim', anim: 'pickup' }, { t: 'give', item: 'querosen' }, { t: 'flag', k: 'tookKerosene' }, { t: 'sfx', id: 'pickup' }, say('Todavía le queda un poco de querosén. Me alcanza.')],
       },
       {
         id: 'salida', name: 'Volver al jardín', rect: [15, 95, 175, 565], walk: [150, 685],
@@ -206,7 +205,7 @@ export const ROOMS: Record<string, RoomDef> = {
     id: 'hall', name: 'Hall principal', width: 1764, ambience: 'house',
     // Coordenadas sobre la ilustración pintada (public/art/hall-*.webp, 1764×720).
     floor: [[170, 565], [1210, 565], [1600, 615], [1745, 640], [1750, 712], [15, 712], [60, 640]],
-    scale: [565, 0.72, 712, 0.95],
+    scale: [565, 0.48, 712, 1.0],
     spawn: [130, 670],
     fracture: quinqueLit,
     onEnter: (s) => (flag(s, 'hallSeen') ? [] : [
@@ -268,12 +267,12 @@ export const ROOMS: Record<string, RoomDef> = {
         use: (s) => {
           if (flag(s, 'clockOpen')) return [say('Ya está abierto.')];
           if (s.era !== '1920') return [say('La caja está pegada por el óxido. En este tiempo no se va a abrir.')];
-          if (!flag(s, 'clockOiled')) return [{ t: 'anim', anim: 'use' }, say('Intento mover las agujas. Están trabadas, duras como clavos.')];
+          if (!flag(s, 'clockOiled')) return [{ t: 'anim', anim: 'use' }, { t: 'flag', k: 'clockStuck' }, say('Intento mover las agujas. Están trabadas, duras como clavos.')];
           return [{ t: 'puzzle', id: 'clock' }];
         },
         useItem: {
           aceitera: (s) => flag(s, 'clockOiled') ? [say('Ya lo aceité.')] :
-            [{ t: 'anim', anim: 'use' }, { t: 'flag', k: 'clockOiled' }, { t: 'sfx', id: 'oil' }, say('Unas gotas en el eje de las agujas. Ahora se mueven, con un quejido.')],
+            [{ t: 'anim', anim: 'use' }, { t: 'flag', k: 'clockOiled' }, { t: 'take', item: 'aceitera' }, { t: 'sfx', id: 'oil' }, say('Unas gotas en el eje de las agujas. Ahora se mueven, con un quejido.')],
         },
       },
       {
@@ -291,7 +290,7 @@ export const ROOMS: Record<string, RoomDef> = {
         exit: {
           to: 'estudio', at: [200, 695], when: (s) => flag(s, 'estudioOpen'),
           locked: (s) => has(s, 'llave_estudio')
-            ? [{ t: 'anim', anim: 'use' }, { t: 'sfx', id: 'unlock' }, { t: 'take', item: 'llave_estudio' }, { t: 'flag', k: 'estudioOpen' }, say('La llave gira con un ruido seco, como un hueso.'), { t: 'goto', room: 'estudio', at: [180, 640] }]
+            ? [{ t: 'anim', anim: 'use' }, { t: 'sfx', id: 'unlock' }, { t: 'take', item: 'llave_estudio' }, { t: 'flag', k: 'estudioOpen' }, say('La llave gira con un ruido seco, como un hueso.'), { t: 'goto', room: 'estudio', at: [200, 695] }]
             : [{ t: 'sfx', id: 'door_stuck' }, say('Cerrada con llave.')],
         },
       },
@@ -367,7 +366,7 @@ export const ROOMS: Record<string, RoomDef> = {
     id: 'biblioteca', name: 'Biblioteca', width: 1583, ambience: 'house',
     // Coordenadas sobre la ilustración pintada (public/art/biblioteca-*.webp, 1583×720).
     floor: [[90, 610], [1560, 610], [1575, 712], [80, 712]],
-    scale: [610, 1.12, 712, 1.22],
+    scale: [610, 0.92, 712, 1.0],
     spawn: [170, 680],
     fracture: (s) => quinqueLit(s),
     hotspots: [
@@ -411,6 +410,7 @@ export const ROOMS: Record<string, RoomDef> = {
             { t: 'anim', anim: 'use' }, { t: 'take', item: 'vela_encendida' }, { t: 'event', id: 'library_anomaly' },
             { t: 'flag', k: 'anomaly1' }, { t: 'era', era: 'abandono' }, { t: 'give', item: 'vela' },
             say('…'), say('Esto no es la biblioteca. O sí, pero dentro de muchos años. Llueve adentro.'),
+            say('Si la casa se quiebra así, quizás la cámara también vea lo que no está. Las placas no mienten.'),
             { t: 'note', id: 'anomalia1' },
           ],
         },
@@ -440,7 +440,7 @@ export const ROOMS: Record<string, RoomDef> = {
     id: 'estudio', name: 'Estudio de Don Aurelio', width: 1279, ambience: 'house', forceEra: '1920',
     // Coordenadas sobre la ilustración pintada (public/art/estudio-1920.webp, 1279×720).
     floor: [[100, 650], [1180, 650], [1250, 712], [90, 712]],
-    scale: [650, 1.3, 712, 1.4],
+    scale: [650, 1.42, 712, 1.52],
     spawn: [200, 695],
     hotspots: [
       {
@@ -449,7 +449,7 @@ export const ROOMS: Record<string, RoomDef> = {
       },
       {
         id: 'cajon', name: 'Cajón de los discos', rect: [560, 490, 130, 45], walk: [630, 700], 
-        look: (s) => [say(flag(s, 'drawerOpen') ? 'El cajón quedó abierto. Vacío.' : 'Tres discos con símbolos grabados: soles, lunas, pájaros, llaves, ojos, estrellas. Una cerradura de combinación.')],
+        look: (s) => [{ t: 'flag', k: 'sawDrawer' }, say(flag(s, 'drawerOpen') ? 'El cajón quedó abierto. Vacío.' : 'Tres discos con símbolos grabados: soles, lunas, pájaros, llaves, ojos, estrellas. Una cerradura de combinación.')],
         use: (s) => flag(s, 'drawerOpen') ? [say('Vacío.')] : [{ t: 'puzzle', id: 'symbols' }],
       },
       {
@@ -484,7 +484,7 @@ export const ROOMS: Record<string, RoomDef> = {
     id: 'corredor', name: 'Corredor de los retratos', width: 1800, ambience: 'house',
     // Coordenadas sobre la ilustración pintada (public/art/corredor-*.webp, 1800×720).
     floor: [[250, 615], [1760, 615], [1790, 712], [240, 712]],
-    scale: [615, 1.35, 712, 1.45],
+    scale: [615, 1.05, 712, 1.15],
     spawn: [320, 680],
     fracture: quinqueLit,
     onEnter: (s) => (flag(s, 'stairDoorOpen') ? [] : [
@@ -529,7 +529,7 @@ export const ROOMS: Record<string, RoomDef> = {
     id: 'infantil', name: 'Cuarto de Isabel', width: 1280, ambience: 'house',
     // Coordenadas sobre la ilustración pintada (public/art/infantil-*.webp, 1279×720).
     floor: [[95, 652], [560, 615], [1275, 625], [1279, 716], [40, 716]],
-    scale: [615, 1.05, 716, 1.18],
+    scale: [615, 1.45, 716, 1.6],
     spawn: [170, 690],
     fracture: quinqueLit,
     hotspots: [
@@ -539,13 +539,13 @@ export const ROOMS: Record<string, RoomDef> = {
       },
       {
         id: 'teatro', name: 'Teatro de sombras', rect: [620, 200, 210, 200], walk: [720, 690], prop: 'teatro',
-        look: (s) => [say(flag(s, 'theatreSolved')
+        look: (s) => [{ t: 'flag', k: 'sawTheatre' }, say(flag(s, 'theatreSolved')
           ? 'Las figuritas quedaron en su lugar: luna, cuervo, llave.'
           : byEra(s, 'Un teatrito de sombras con pantalla de papel aceitado. Hay cinco figuras de cartón negro: un sol, una luna, un cuervo, una llave y una casa.', 'La pantalla se rasgó con la humedad. Las figuras se deshicieron.'))],
         use: (s) => {
           if (s.era !== '1920') return [say('Está roto en este tiempo.')];
           if (flag(s, 'theatreSolved')) return [say('Ya me mostró lo que tenía que mostrar.')];
-          if (!has(s, 'vela_encendida')) return [say('Para que funcione necesita una luz detrás de la pantalla.')];
+          if (!has(s, 'vela_encendida')) return [{ t: 'flag', k: 'sawTheatre' }, say('Para que funcione necesita una luz detrás de la pantalla.')];
           return [{ t: 'puzzle', id: 'theatre' }];
         },
         useItem: {
@@ -567,7 +567,7 @@ export const ROOMS: Record<string, RoomDef> = {
             { t: 'event', id: 'musicbox' },
             { t: 'doc', id: 'melodia' }, { t: 'give', item: 'cinta' },
             say('Cuatro notas. Y en el doble fondo, una cinta celeste.'),
-            { t: 'wait', ms: 600 }, { t: 'sfx', id: 'scream' }, { t: 'shake' },
+            { t: 'wait', ms: 600 }, { t: 'sfx', id: 'scare' }, { t: 'sfx', id: 'scream' }, { t: 'shake' },
             narr('Un grito, abajo. La voz de Rosa. Y después nada.'),
             { t: 'flag', k: 'rosaGone' }, { t: 'note', id: 'rosa_desaparece' },
           ],
@@ -635,10 +635,10 @@ export const ROOMS: Record<string, RoomDef> = {
       },
       {
         id: 'agua', name: 'Agua estancada', rect: [1120, 600, 440, 100], walk: [1090, 668], eras: ['abandono'], prop: 'reflejo',
-        look: [say('El sótano está inundado hasta los tobillos. En el agua quieta se refleja una puerta que no está en la pared.')],
+        look: [{ t: 'flag', k: 'sawReflection' }, say('El sótano está inundado hasta los tobillos. En el agua quieta se refleja una puerta que no está en la pared.')],
         use: (s) => has(s, 'engranaje') || flag(s, 'enteredVoid')
           ? [{ t: 'anim', anim: 'use' }, { t: 'sfx', id: 'whoosh' }, { t: 'goto', room: 'reloj', at: [300, 688], era: 'sombras' }]
-          : [say('Meto la mano en el reflejo. Está helado y sólo es agua. Todavía no sé qué hay del otro lado, ni qué llevar.')],
+          : [{ t: 'flag', k: 'sawReflection' }, say('Meto la mano en el reflejo. Está helado y sólo es agua. Todavía no sé qué hay del otro lado, ni qué llevar.')],
       },
       {
         id: 'pared_fondo', name: 'Pared del fondo', rect: [1385, 90, 198, 500], walk: [1420, 640],

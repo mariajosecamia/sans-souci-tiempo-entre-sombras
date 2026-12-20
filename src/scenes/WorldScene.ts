@@ -7,6 +7,9 @@ import { applyEffect, newState } from '../systems/state';
 import { PAINTED, plateKey, OVERLAY_PROPS, type Plate } from '../data/painted';
 import { t, L } from '../i18n/i18n';
 import { interact, combine, inspectItem, visibleHotspots, hotspotName, verbsFor, eraOf, settleEra, eraToggleAvailable } from '../systems/logic';
+import { foundClues, MYSTERIES } from '../narrative/clues';
+import { INTERLUDES } from '../narrative/interludes';
+import { chapterOf, CHAPTERS } from '../narrative/journal';
 import { renderRoom, RenderedRoom } from '../art/render';
 import { buildSheet, buildSombra, buildCrow, ANIMS, FRAME_W, FRAME_H, FOOT_Y, Sheet } from '../art/sprites';
 import { ELENA_FRAMES, ELENA_FW, ELENA_FH, ELENA_FOOT, ELENA_FIG_H } from '../art/elenaFrames';
@@ -861,6 +864,7 @@ export class WorldScene extends Phaser.Scene {
 
   async toggleEra(): Promise<void> {
     if (this.running || !this.eraAvailable()) return;
+    this.ui.erabtn.classList.remove('nuevo');
     const to: Era = this.s.era === '1920' ? 'abandono' : '1920';
     await this.chain([{ t: 'anim', anim: 'use' }, { t: 'era', era: to }]);
   }
@@ -888,7 +892,10 @@ export class WorldScene extends Phaser.Scene {
   async chain(effects: Effect[]): Promise<void> {
     if (this.running) return;
     this.running = true; this.ui.busy = true;
+    this.ui.showLabel(null);
     const sig = this.visualSig();
+    const cluesBefore = new Set(foundClues(this.s));
+    const chapterBefore = chapterOf(this.s);
     try {
       await this.runEffects(effects);
     } finally {
@@ -903,6 +910,18 @@ export class WorldScene extends Phaser.Scene {
     this.ui.setRoom(this.room.name, this.s);
     this.refreshEraButton();
     Save.save(this.s, 'auto');
+    // avanzó la historia: transición de capítulo (una sola vez por capítulo)
+    const ch = chapterOf(this.s);
+    if (ch > chapterBefore && !this.s.flags[`cap${ch}`]) await this.playInterlude(ch);
+    // pista nueva: aviso con el misterio al que pertenece (se ve en el diario, "Pistas reunidas")
+    const fresh = foundClues(this.s).filter((c) => !cluesBefore.has(c));
+    const m = fresh.length ? MYSTERIES.find((x) => x.id === fresh[0].split(':')[0]) : undefined;
+    if (m && m.shown(this.s)) {
+      const main = m.clues.filter((c) => !c.extra);
+      const got = main.filter((c) => c.found(this.s)).length;
+      const isPlate = m.clues.find((c) => `${m.id}:${c.id}` === fresh[0])?.extra;
+      this.ui.toast(isPlate ? `${L('Pista en la placa', 'Clue on the plate')}: ${t(m.title)}` : `${L('Pista nueva', 'New clue')}: ${t(m.title)} (${got}/${main.length})`, 3200);
+    }
   }
 
   private visualSig(): string {
@@ -940,7 +959,7 @@ export class WorldScene extends Phaser.Scene {
       case 'sfx': audio.sfx(e.id); break;
       case 'anim': await this.playAnim(e.anim); break;
       case 'puzzle': {
-        const ok = await openPuzzle(ui, e.id);
+        const ok = await openPuzzle(ui, e.id, this.s);
         if (ok) await this.runEffects(SOLVED[e.id]);
         break;
       }
@@ -997,11 +1016,13 @@ export class WorldScene extends Phaser.Scene {
     switch (id) {
       case 'anselmo_gate': {
         // Anselmo mira hacia Elena y el farol cuelga de su mano, con un vaivén leve
-        const toRight = this.player.x > 1050;
-        const sp = this.npcSprite('anselmo', 1050, 600, toRight ? 'right' : 'left').setDepth(560).setAlpha(0); this.breathe(sp);
+        // aparece a un costado de Elena (nunca encima de ella), del lado del portón
+        const ax = Phaser.Math.Clamp(this.player.x + (this.player.x > 1100 ? -190 : 190), 760, 1400);
+        const toRight = this.player.x > ax;
+        const sp = this.npcSprite('anselmo', ax, 600, toRight ? 'right' : 'left').setDepth(560).setAlpha(0); this.breathe(sp);
         this.temp.push(sp); this.footShadow(sp);
         const H = this.elenaH(600), k = sp.scaleY * 0.75, dir = toRight ? 1 : -1;
-        const hx = 1050 + dir * 71 * k, hy = 600 - 272 * k;
+        const hx = ax + dir * 71 * k, hy = 600 - 272 * k;
         const farol = this.add.image(hx, hy, 'obj-farol').setOrigin(0.5, 14 / 256).setScale((0.2 * H) / 232).setDepth(561).setAlpha(0);
         this.temp.push(farol);
         this.tweens.add({ targets: farol, angle: { from: -4, to: 4 }, duration: 1400, yoyo: true, repeat: -1, ease: 'Sine.inOut' });
@@ -1019,7 +1040,8 @@ export class WorldScene extends Phaser.Scene {
         await this.delay(900);
         const crow = this.add.image(1180, 170, 'crow').setDepth(-10).setAlpha(0).setScale(0.3);
         this.temp.push(crow);
-        audio.sfx('crow');
+        audio.sfx('scare'); audio.sfx('crow');
+        if (!this.opts.reduceMotion) this.cameras.main.shake(500, 0.006);
         this.tweens.add({ targets: crow, alpha: 0.85, scale: 1.3, duration: 1600, ease: 'Sine.out' });
         this.tweens.add({ targets: g, alpha: { from: 0.9, to: 0.3 }, duration: 80, yoyo: true, repeat: 10 });
         await this.delay(1800);
@@ -1028,6 +1050,21 @@ export class WorldScene extends Phaser.Scene {
         this.tweens.add({ targets: crow, alpha: 0, duration: 600 });
         this.cameras.main.flash(400, 17, 17, 17);
         await this.delay(500);
+        break;
+      }
+      // lo que apareció para la escena (Anselmo y su farol) se va despacio, en vez de desaparecer de golpe
+      case 'temp_fade': {
+        if (this.temp.length) this.tweens.add({ targets: this.temp, alpha: 0, duration: 900, ease: 'Sine.in' });
+        await this.delay(950);
+        break;
+      }
+      // el quinqué se enciende por primera vez: el botón del otro tiempo aparece y brilla hasta que se usa
+      case 'era_unlocked': {
+        audio.sfx('light');
+        this.cameras.main.flash(500, 200, 214, 190);
+        this.refreshEraButton();
+        this.ui.erabtn.classList.add('nuevo');
+        await this.delay(600);
         break;
       }
       case 'era_return': this.cameras.main.flash(500, 216, 200, 169); await this.delay(300); break;
@@ -1049,7 +1086,7 @@ export class WorldScene extends Phaser.Scene {
         await this.delay(1200);
         break;
       }
-      case 'void_intro': this.cameras.main.flash(900, 243, 239, 230); audio.sfx('crow'); await this.delay(700); break;
+      case 'void_intro': this.cameras.main.flash(900, 243, 239, 230); audio.sfx('scare'); audio.sfx('crow'); await this.delay(700); break;
       case 'free_rosa': {
         const g = this.add.image(460, 500, 'glow').setBlendMode(Phaser.BlendModes.ADD).setDepth(9150).setScale(0.3).setTint(0xd8f0c0);
         this.temp.push(g);
@@ -1063,7 +1100,7 @@ export class WorldScene extends Phaser.Scene {
       }
       case 'sombra_rises': {
         this.cameras.main.shake(700, 0.008);
-        audio.sfx('crow');
+        audio.sfx('scare'); audio.sfx('crow');
         const sp = this.npcs.find((n) => n.texture.key === 'sombra');
         if (sp) this.tweens.add({ targets: sp, scale: sp.scale * 1.25, duration: 900, yoyo: true });
         else {
@@ -1102,11 +1139,24 @@ export class WorldScene extends Phaser.Scene {
     return this.toTitle();
   }
 
+  /** Transición de capítulo con la historia. */
+  async playInterlude(ch: number): Promise<void> {
+    const it = INTERLUDES[ch];
+    if (!it) return;
+    this.s.flags[`cap${ch}`] = true;
+    Save.save(this.s, 'auto');
+    this.running = true; this.ui.busy = true;
+    audio.sfx('chapter');
+    await this.ui.interlude(ch, CHAPTERS[ch], it, !!this.opts.reduceMotion);
+    this.running = false; this.ui.busy = false;
+  }
+
   async startGame(s: GameState): Promise<void> {
     this.tweens.killTweensOf(this.cameras.main);
     this.s = s;
     this.titleMode = false;
     await this.fadeOut(600);
+    if (!this.s.flags.cap0 && !this.s.flags.introDone) await this.playInterlude(0);
     this.ui.hud(true);
     this.ui.renderInventory(this.s);
     await this.loadRoom(this.s.room, this.s.pos, false);

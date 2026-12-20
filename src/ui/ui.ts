@@ -8,6 +8,7 @@ import { drawIcon } from '../art/props';
 import { drawPortrait } from '../art/characters';
 import type { GameState, Verb } from '../systems/types';
 import { NOTES, OBJECTIVES, currentObjectives, CHAPTERS, chapterOf, PLACES, LEMA } from '../narrative/journal';
+import { MYSTERIES, type Mystery } from '../narrative/clues';
 import { Options } from '../persistence/save';
 import { TITLE, VERSION } from '../core/config';
 import { audio } from '../audio/audio';
@@ -116,7 +117,7 @@ export class UI {
     this.erabtn.appendChild(paintedIcon('quinque_on', 80) ?? drawIcon('quinque_on', 80));
     objImages['lampara-encendida'].addEventListener('load', () => { const c = this.erabtn.querySelector('canvas'); const p = paintedIcon('quinque_on', 80); if (c && p) c.replaceWith(p); }, { once: true });
     this.erabtn.appendChild($(`<span>${L('Otro tiempo', 'Other time')}</span>`));
-    this.erabtn.addEventListener('click', (e) => { e.stopPropagation(); this.onEra?.(); });
+    this.erabtn.addEventListener('click', (e) => { e.stopPropagation(); this.erabtn.classList.remove('nuevo'); this.onEra?.(); });
     this.label = $(`<div id="label" class="passthrough"></div>`);
     this.verbs = $(`<div id="verbs"></div>`);
     this.sayBox = $(`<div id="say" class="paper"></div>`);
@@ -367,7 +368,7 @@ export class UI {
   // ---------------------------------------------------------------- diario
   journal(s: GameState, tab = 'objetivos'): Promise<void> {
     const el = $(`<div class="sheet paper"><h1>${L('Diario de investigación', 'Investigation journal')}</h1><div class="journal"><div class="tabs"></div><div class="content"></div></div></div>`);
-    const tabs: [string, string][] = [['objetivos', L('Objetivos', 'Objectives')], ['notas', L('Notas', 'Notes')], ['personas', L('Personas', 'People')], ['documentos', L('Documentos', 'Documents')], ['lugares', L('Mapa', 'Map')], ['recuerdos', L('Recuerdos', 'Memories')], ['cronologia', L('Cronología', 'Timeline')]];
+    const tabs: [string, string][] = [['objetivos', L('Objetivos', 'Objectives')], ['pistas', L('Pistas reunidas', 'Clues gathered')], ['notas', L('Notas', 'Notes')], ['personas', L('Personas', 'People')], ['documentos', L('Documentos', 'Documents')], ['lugares', L('Mapa', 'Map')], ['recuerdos', L('Recuerdos', 'Memories')], ['cronologia', L('Cronología', 'Timeline')]];
     const tb = el.querySelector('.tabs')!, content = el.querySelector('.content') as HTMLElement;
     const show = (tab: string) => {
       tb.querySelectorAll('button').forEach((b) => b.classList.toggle('on', (b as HTMLElement).dataset.t === tab));
@@ -391,6 +392,12 @@ export class UI {
           e.querySelector('h3')!.addEventListener('click', () => this.showDoc(d));
           content.appendChild(e);
         });
+      }
+      if (tab === 'pistas') {
+        const ms = MYSTERIES.filter((m) => m.shown(s));
+        if (!ms.length) content.appendChild($(`<p><i>${L('Todavía no encontré ningún misterio que resolver.', 'I haven\'t found any mystery to solve yet.')}</i></p>`));
+        // primero lo que falta resolver, después lo resuelto
+        [...ms.filter((m) => !m.solved(s)), ...ms.filter((m) => m.solved(s))].forEach((m) => content.appendChild(this.mysteryCard(m, s)));
       }
       if (tab === 'lugares') content.appendChild(this.map(s));
       if (tab === 'recuerdos') {
@@ -424,6 +431,21 @@ export class UI {
     return this.modal(el).closed;
   }
 
+  /** Una tarjeta del tablero: el misterio y sus pistas (las que faltan, borrosas, con una idea de dónde buscar). */
+  mysteryCard(m: Mystery, s: GameState, compact = false): HTMLElement {
+    const solved = m.solved(s);
+    const main = m.clues.filter((c) => !c.extra);
+    const got = main.filter((c) => c.found(s)).length;
+    const e = $(`<div class="entry clues ${solved ? 'solved' : ''}"><h3>${compact ? L('Lo que sé', 'What I know') : esc(t(m.title))} <span class="count">${got} / ${main.length}${solved ? ' · ' + L('resuelto', 'solved') : ''}</span></h3><ul></ul></div>`);
+    const ul = e.querySelector('ul')!;
+    for (const c of m.clues) {
+      const ok = c.found(s);
+      if (c.extra && !ok) continue;
+      ul.appendChild($(`<li class="${ok ? 'ok' : 'miss'}">${ok ? esc(t(c.text)) : `${L('Falta una pista', 'A clue is missing')} · <i>${esc(t(c.where))}</i>`}</li>`));
+    }
+    return e;
+  }
+
   private map(s: GameState): HTMLElement {
     const m = $(`<div class="map"></div>`);
     const R: [string, number, number, number, number][] = [
@@ -432,10 +454,15 @@ export class UI {
       ['sotano', 2, 56, 40, 12], ['reloj', 44, 56, 24, 12],
       ['jardin', 20, 74, 50, 12], ['invernadero', 72, 74, 26, 12], ['entrada', 30, 90, 30, 9],
     ];
+    m.appendChild($(`<div style="position:absolute;right:0;bottom:-6%;font-style:italic;opacity:.75">✶ ${L('pista encontrada', 'clue found')} · ? ${L('pista que falta en ese lugar', 'clue still missing there')}</div>`));
     m.appendChild($(`<div style="position:absolute;left:0;top:18%;font-family:var(--fell);font-style:italic;opacity:.6">${L('planta alta', 'upper floor')} ↑</div>`));
     for (const [id, x, y, w, h] of R) {
       const known = s.visited.includes(id) || s.room === id;
-      const el = $(`<div class="r ${known ? '' : 'unk'} ${s.room === id ? 'here' : ''}" style="left:${x}%;top:${y}%;width:${w}%;height:${h}%">${known ? esc(t(PLACES[id])) : '?'}</div>`);
+      // pistas de esta sala: encontradas (✶) y pendientes de misterios ya abiertos (?)
+      let got = 0, miss = 0;
+      for (const mm of MYSTERIES) if (mm.shown(s) && !mm.solved(s)) for (const c of mm.clues) if (c.room === id && (!c.extra || c.found(s))) { if (c.found(s)) got++; else miss++; }
+      const pins = known && (got || miss) ? `<span class="pins">${'✶'.repeat(got)}${'?'.repeat(miss)}</span>` : '';
+      const el = $(`<div class="r ${known ? '' : 'unk'} ${s.room === id ? 'here' : ''}" style="left:${x}%;top:${y}%;width:${w}%;height:${h}%">${known ? esc(t(PLACES[id])) : '?'}${pins}</div>`);
       m.appendChild(el);
     }
     return m;
@@ -598,6 +625,33 @@ export class UI {
         box.appendChild(b);
       }
       m.closed.then(() => res(picked));
+    });
+  }
+
+  /** Transición de capítulo: negro, una escena animada con las láminas, el capítulo y el avance de la historia. */
+  interlude(n: number, title: string, it: { shots: string[]; move: string; text: string[] }, reduceMotion: boolean): Promise<void> {
+    return new Promise((res) => {
+      const el = $(`<div class="interlude ${reduceMotion ? 'still' : ''} mv-${it.move}"><div class="film"></div><div class="veil"></div><div class="words"><div class="cap">${L('Capítulo', 'Chapter')} ${n + 1}</div><h1>${esc(t(title))}</h1></div><button class="btn skip">${L('Continuar', 'Continue')}</button></div>`);
+      const film = el.querySelector('.film')!;
+      it.shots.forEach((src, i) => film.appendChild($(`<img class="shot s${i}" src="${src}" alt="">`)));
+      const words = el.querySelector('.words')!;
+      it.text.forEach((p, i) => words.appendChild($(`<p style="animation-delay:${2.2 + i * 3.4}s">${esc(t(p))}</p>`)));
+      const total = 2.2 + it.text.length * 3.4 + 2.5;
+      const btn = el.querySelector('.skip') as HTMLElement;
+      btn.style.animationDelay = `${Math.min(total - 2, 3)}s`;
+      let done = false;
+      const end = () => {
+        if (done) return; done = true;
+        window.removeEventListener('keydown', key);
+        el.classList.add('out');
+        setTimeout(() => { el.remove(); res(); }, 900);
+      };
+      const key = (e: KeyboardEvent) => { if ([' ', 'Enter', 'Escape'].includes(e.key)) { e.preventDefault(); end(); } };
+      btn.addEventListener('click', (e) => { e.stopPropagation(); end(); });
+      setTimeout(() => window.addEventListener('keydown', key), 1500);
+      this.root.appendChild(el);
+      // sin apuro: si nadie toca nada, sigue sola cuando terminó de leerse
+      setTimeout(end, (total + 6) * 1000);
     });
   }
 

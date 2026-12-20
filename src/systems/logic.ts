@@ -3,6 +3,7 @@
 import type { Action, Effect, GameState, Hotspot, RoomDef, Verb } from './types';
 import { ROOMS } from '../data/rooms';
 import { ITEMS } from '../data/items';
+import { ON_SPOT, ON_ANY, ON_PERSON, PLATES } from '../data/responses';
 import type { Era } from '../core/palette';
 
 const say = (text: string): Effect => ({ t: 'say', text, who: 'elena' });
@@ -50,7 +51,17 @@ export function interact(h: Hotspot, verb: Verb | 'exit', s: GameState, item?: s
     const ui = h.useItem?.[item];
     if (ui) return run(ui, s);
     if (h.exit && !h.exit.when?.(s) && h.exit.locked && item.startsWith('llave')) return run(h.exit.locked, s);
+    const plate = item === 'camara' ? PLATES[h.id] : undefined;
+    if (plate && !s.flags[`photo_${h.id}`]) return [
+      { t: 'anim', anim: 'use' }, { t: 'sfx', id: 'shutter' }, { t: 'flash', color: '#ffffff' }, { t: 'flag', k: `photo_${h.id}` },
+      say(plate.line), { t: 'sfx', id: 'memory' }, { t: 'doc', id: plate.doc },
+    ];
+    const own = ON_SPOT[h.npc ?? h.id]?.[item] ?? ON_SPOT[h.id]?.[item];
+    if (own && item === 'camara') return [{ t: 'anim', anim: 'use' }, { t: 'sfx', id: 'shutter' }, { t: 'flash', color: '#ffffff' }, say(own)];
+    if (own) return [say(own)];
     if (item === 'camara') return [{ t: 'anim', anim: 'use' }, { t: 'sfx', id: 'shutter' }, { t: 'flash', color: '#ffffff' }, say(photoLine(h, s))];
+    if (h.npc) return [say(ON_PERSON)];
+    if (ON_ANY[item]) return [say(ON_ANY[item])];
     return [say(genericNo(item, s))];
   }
   if (verb === 'exit' && h.exit) {
@@ -77,7 +88,9 @@ export function combine(a: string, b: string, s: GameState): Effect[] {
       return [{ t: 'sfx', id: 'pour' }, { t: 'take', item: 'quinque' }, { t: 'take', item: 'querosen' }, { t: 'give', item: 'quinque_cargado' }, say('El querosén entra en el depósito con un gorgoteo. Alcanza justo.')];
     case 'fosforos+quinque_cargado':
       return [{ t: 'sfx', id: 'match' }, { t: 'take', item: 'quinque_cargado' }, { t: 'give', item: 'quinque_encendido' }, { t: 'flag', k: 'quinqueLit' },
-        say('La mecha prende. La luz no es amarilla: es gris verdosa, como la luz debajo del agua. Y las paredes… tiemblan.'), { t: 'note', id: 'fractura' }];
+        say('La mecha prende. La luz no es amarilla: es gris verdosa, como la luz debajo del agua. Y las paredes… tiemblan.'), { t: 'note', id: 'fractura' },
+        { t: 'event', id: 'era_unlocked' },
+        say('Si levanto la luz, la casa me muestra su otro tiempo. No en todas partes: donde está quebrada.')];
     case 'fosforos+quinque':
       return [say('Está seco. Primero necesita querosén.')];
     case 'cinta+dibujo_isabel':

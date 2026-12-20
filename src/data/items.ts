@@ -2,7 +2,7 @@ import type { ItemDef } from '../systems/types';
 
 export const ITEMS: Record<string, ItemDef> = {
   camara: { id: 'camara', name: 'Cámara de fuelle', icon: 'camara',
-    desc: 'Mi Kodak plegable. Doce placas, un fuelle que huele a cuero viejo y la costumbre de mirar el mundo en rectángulos.' },
+    desc: 'Mi Kodak plegable. Doce placas, un fuelle que huele a cuero viejo y la costumbre de mirar el mundo en rectángulos. En esta casa, la placa a veces ve lo que el ojo no.' },
   carta_anonima: { id: 'carta_anonima', name: 'Carta sin remitente', icon: 'carta',
     desc: 'Llegó al puesto hace dos semanas. Ni firma ni remitente: tres velas, un cuervo dibujado a pluma y una dirección. "Belle Ombre. Camino a la sierra."' },
   nota_jeanne: { id: 'nota_jeanne', name: 'Nota de mamá', icon: 'nota',
@@ -33,7 +33,7 @@ export const ITEMS: Record<string, ItemDef> = {
     desc: 'Un dibujo a crayón: una luna, un pájaro negro y una llave, uno debajo del otro, proyectados en una pared.' },
   llave_caja: { id: 'llave_caja', name: 'Llave de la caja de música', icon: 'llave_chica',
     desc: 'Una llavecita de cuerda, dorada, con forma de mariposa.' },
-  cinta: { id: 'cinta', name: 'Cinta azul', icon: 'cinta',
+  cinta: { id: 'cinta', name: 'Cinta celeste', icon: 'cinta',
     desc: 'Una cinta de raso celeste. Estaba en el doble fondo de la caja de música. Todavía huele a jabón de lavanda.' },
   llave_archivo: { id: 'llave_archivo', name: 'Llave del archivo', icon: 'llave',
     desc: 'La llave que Anselmo llevaba colgada del cuello desde hace once años.' },

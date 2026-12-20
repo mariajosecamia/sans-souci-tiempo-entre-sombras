@@ -190,7 +190,8 @@ class AudioEngine {
 
   tick(gain = 0.1, pitch = 1): void { this.burst(0.03, 3200 * pitch, 6, gain); }
   /** Tecla de máquina de escribir: golpe seco + tipo metálico. */
-  key(): void { const p = 0.85 + Math.random() * 0.3; this.burst(0.025, 2600 * p, 5, 0.07); this.burst(0.012, 5200 * p, 8, 0.03); }
+  // más grave y suave: en ráfagas rápidas, el tono agudo de antes sonaba como un mosquito
+  key(): void { const p = 0.85 + Math.random() * 0.3; this.burst(0.03, 1300 * p, 1.6, 0.045); this.burst(0.012, 2600 * p, 2, 0.012); }
   /** Campanita del final de renglón. */
   ding(): void { this.tone(2093, 2093, 0.5, 0.04); }
   drip(): void { this.tone(1400, 600, 0.12, 0.08); }
@@ -223,7 +224,7 @@ class AudioEngine {
       case 'clock_open': this.tick(0.4); this.creak(0.2); break;
       case 'piano_chord': [261.6, 329.6, 392].forEach((f) => this.note(f, this.ctx!.currentTime, 2.5, 0.08)); break;
       case 'memory': this.tone(880, 440, 1.6, 0.05); this.tone(660, 330, 1.8, 0.04, 'triangle', 0.1); break;
-      case 'scream': this.tone(900, 500, 0.9, 0.06, 'sawtooth'); this.burst(0.9, 1200, 2, 0.06); break;
+      case 'scream': this.tone(1100, 620, 1.1, 0.12, 'sawtooth'); this.tone(1650, 900, 1.0, 0.05, 'sawtooth', 0.02); this.burst(1.0, 1400, 2, 0.12); break;
       case 'rumble': this.burst(1.6, 80, 1, 0.5, 'lowpass'); break;
       case 'whoosh': this.burst(1.0, 500, 0.5, 0.25); this.tone(200, 60, 1.2, 0.1); break;
       case 'light': this.tone(300, 900, 0.8, 0.06, 'triangle'); break;
@@ -232,6 +233,19 @@ class AudioEngine {
       case 'era': this.tone(220, 110, 1.4, 0.08, 'triangle'); this.burst(1.2, 800, 0.6, 0.1); break;
       case 'crow': this.tone(700, 400, 0.25, 0.08, 'sawtooth'); this.tone(650, 380, 0.25, 0.07, 'sawtooth', 0.35); break;
       case 'ui': this.tone(900, 700, 0.06, 0.03); break;
+      // susto: golpe grave de orquesta, cuerdas disonantes que chirrían y un aire que se escapa
+      case 'scare': {
+        this.burst(1.8, 70, 0.8, 1.0, 'lowpass');
+        this.tone(55, 38, 1.6, 0.35, 'sine');
+        [233.1, 246.9, 349.2, 370].forEach((f, i) => this.tone(f, f * 0.97, 1.4, 0.07, 'sawtooth', i * 0.01));
+        this.tone(1250, 1180, 1.2, 0.035, 'sawtooth', 0.05);
+        this.burst(1.5, 2400, 0.6, 0.12, 'highpass', 0.05);
+        break;
+      }
+      // cambio de capítulo: una campana grave y lejana, con aire
+      case 'chapter': this.note(98, this.ctx!.currentTime, 6, 0.16, undefined, 1.4); this.note(146.8, this.ctx!.currentTime + 0.05, 5, 0.06); this.burst(4, 300, 0.5, 0.05, 'lowpass'); break;
+      // golpe seco y corto (una puerta, algo que cae en la oscuridad)
+      case 'thud': this.burst(0.6, 90, 1, 0.9, 'lowpass'); this.tone(70, 40, 0.5, 0.3); break;
       default: this.burst(0.08, 900, 1, 0.1);
     }
   }

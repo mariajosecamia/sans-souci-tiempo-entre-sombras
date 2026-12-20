@@ -152,4 +152,40 @@ Tu mamá, Juana`,
     id: 'frag_sotano', title: 'Fragmento: las cajas', kind: 'recorte', date: 'octubre de 1909',
     body: `Un hombre flaco, de bigote gris, baja cajas selladas con lacre. Habla poco. Antes de cerrar la última, mira hacia arriba, hacia la casa, y se persigna.`,
   },
+  placa_reloj: {
+    id: 'placa_reloj', title: 'Placa: el reloj del hall', kind: 'recorte', date: 'revelada en Belle Ombre',
+    body: `(La placa salió más oscura de lo que era el hall. El reloj de pie anda: el péndulo quedó movido, borroso.)
+
+Las agujas marcan las cuatro menos veinte. Al lado, una niña de cinta en el pelo mira la esfera con las manos en la espalda, como esperando que suene.
+
+Las agujas de verdad están trabadas. Las de la placa, no.`,
+  },
+  placa_teatro: {
+    id: 'placa_teatro', title: 'Placa: el teatro de sombras', kind: 'recorte', date: 'revelada en Belle Ombre',
+    body: `(La pantalla del teatrito brilla en la placa como una ventana.)
+
+Sobre el papel se ven tres sombras, una encima de la otra: arriba una luna, en el medio un pájaro con las alas abiertas, abajo una llave.
+
+Las otras dos figuras, el sol y la casa, quedaron tiradas en el piso, fuera de la luz.`,
+  },
+  placa_piano: {
+    id: 'placa_piano', title: 'Placa: el piano', kind: 'recorte', date: 'revelada en Belle Ombre',
+    body: `(Una mano de chica, movida, sobre el teclado del Pleyel.)
+
+Sobre cuatro teclas blancas alguien escribió con lápiz, en letra redonda de escuela: MI, DO, RE, SOL. Y abajo, más chiquito: "para que se abra".`,
+  },
+  placa_pared: {
+    id: 'placa_pared', title: 'Placa: la pared del sótano', kind: 'recorte', date: 'revelada en Belle Ombre',
+    body: `(Donde termina el ladrillo, la placa muestra una puerta angosta, de madera oscura.)
+
+En el centro de la puerta no hay picaporte: hay una esfera de reloj sin agujas. Le falta una pieza, un hueco con forma de rueda dentada.`,
+  },
+  placa_retrato: {
+    id: 'placa_retrato', title: 'Placa: el retrato de familia', kind: 'recorte', date: 'revelada en Belle Ombre',
+    body: `(En la placa, la tela del retrato no está doblada.)
+
+Detrás de Isabel, de pie, hay una mujer joven de trenza negra y delantal claro, con la mano apoyada en el hombro de la niña. Alguien le raspó la cara en el cuadro. En la placa, la cara está entera.
+
+Es mamá.`,
+  },
 };
