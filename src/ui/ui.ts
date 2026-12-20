@@ -117,7 +117,7 @@ export class UI {
     this.erabtn.appendChild(paintedIcon('quinque_on', 80) ?? drawIcon('quinque_on', 80));
     objImages['lampara-encendida'].addEventListener('load', () => { const c = this.erabtn.querySelector('canvas'); const p = paintedIcon('quinque_on', 80); if (c && p) c.replaceWith(p); }, { once: true });
     this.erabtn.appendChild($(`<span>${L('Otro tiempo', 'Other time')}</span>`));
-    this.erabtn.addEventListener('click', (e) => { e.stopPropagation(); this.onEra?.(); });
+    this.erabtn.addEventListener('click', (e) => { e.stopPropagation(); this.erabtn.classList.remove('nuevo'); this.onEra?.(); });
     this.label = $(`<div id="label" class="passthrough"></div>`);
     this.verbs = $(`<div id="verbs"></div>`);
     this.sayBox = $(`<div id="say" class="paper"></div>`);
@@ -623,6 +623,33 @@ export class UI {
         box.appendChild(b);
       }
       m.closed.then(() => res(picked));
+    });
+  }
+
+  /** Transición de capítulo: negro, una escena animada con las láminas, el capítulo y el avance de la historia. */
+  interlude(n: number, title: string, it: { shots: string[]; move: string; text: string[] }, reduceMotion: boolean): Promise<void> {
+    return new Promise((res) => {
+      const el = $(`<div class="interlude ${reduceMotion ? 'still' : ''} mv-${it.move}"><div class="film"></div><div class="veil"></div><div class="words"><div class="cap">${L('Capítulo', 'Chapter')} ${n + 1}</div><h1>${esc(t(title))}</h1></div><button class="btn skip">${L('Continuar', 'Continue')}</button></div>`);
+      const film = el.querySelector('.film')!;
+      it.shots.forEach((src, i) => film.appendChild($(`<img class="shot s${i}" src="${src}" alt="">`)));
+      const words = el.querySelector('.words')!;
+      it.text.forEach((p, i) => words.appendChild($(`<p style="animation-delay:${2.2 + i * 3.4}s">${esc(t(p))}</p>`)));
+      const total = 2.2 + it.text.length * 3.4 + 2.5;
+      const btn = el.querySelector('.skip') as HTMLElement;
+      btn.style.animationDelay = `${Math.min(total - 2, 3)}s`;
+      let done = false;
+      const end = () => {
+        if (done) return; done = true;
+        window.removeEventListener('keydown', key);
+        el.classList.add('out');
+        setTimeout(() => { el.remove(); res(); }, 900);
+      };
+      const key = (e: KeyboardEvent) => { if ([' ', 'Enter', 'Escape'].includes(e.key)) { e.preventDefault(); end(); } };
+      btn.addEventListener('click', (e) => { e.stopPropagation(); end(); });
+      setTimeout(() => window.addEventListener('keydown', key), 1500);
+      this.root.appendChild(el);
+      // sin apuro: si nadie toca nada, sigue sola cuando terminó de leerse
+      setTimeout(end, (total + 6) * 1000);
     });
   }
 

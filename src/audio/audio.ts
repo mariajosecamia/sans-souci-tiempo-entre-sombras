@@ -242,6 +242,8 @@ class AudioEngine {
         this.burst(1.5, 2400, 0.6, 0.12, 'highpass', 0.05);
         break;
       }
+      // cambio de capítulo: una campana grave y lejana, con aire
+      case 'chapter': this.note(98, this.ctx!.currentTime, 6, 0.16, undefined, 1.4); this.note(146.8, this.ctx!.currentTime + 0.05, 5, 0.06); this.burst(4, 300, 0.5, 0.05, 'lowpass'); break;
       // golpe seco y corto (una puerta, algo que cae en la oscuridad)
       case 'thud': this.burst(0.6, 90, 1, 0.9, 'lowpass'); this.tone(70, 40, 0.5, 0.3); break;
       default: this.burst(0.08, 900, 1, 0.1);

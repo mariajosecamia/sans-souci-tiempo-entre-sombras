@@ -1,6 +1,22 @@
 // Diccionario español → inglés. Generado con tools/extract-strings.py + traducción.
 // Clave: el texto original en español, exacto. Si falta una clave, se muestra el español.
 export const EN: Record<string, string> = {
+ "Tandil, otoño de 1920. Al puesto de la sierra donde vive Elena Ríos llega una carta sin remitente: tres velas, un cuervo y una dirección.": "Tandil, autumn 1920. A letter with no sender reaches the hill farm where Elena Ríos lives: three candles, a crow and an address.",
+ "De su madre, Juana Calfún, le queda una nota con una sola advertencia: «No le des cuerda al reloj».": "From her mother, Juana Calfún, she has a note with a single warning: \"Do not wind the clock.\"",
+ "Elena ensilla el zaino y sube el cerro bajo la lluvia, hacia la casa que en el pueblo llaman Belle Ombre.": "Elena saddles her horse and rides up the hill in the rain, towards the house the townsfolk call Belle Ombre.",
+ "La llama dibujó un cuervo en la pared, y la biblioteca envejeció muchos años en un parpadeo.": "The flame drew a crow on the wall, and the library aged many years in the blink of an eye.",
+ "Belle Ombre no está embrujada: está quebrada. Por las grietas se ve lo que la casa va a ser.": "Belle Ombre is not haunted: it is broken. Through the cracks you can see what the house will become.",
+ "Elena volvió con algo de ese otro tiempo en la mano: un quinqué de bronce, seco, que alguien dejó para ella.": "Elena came back holding something from that other time: a dry bronze oil lamp that someone left for her.",
+ "Con el quinqué encendido, la casa le abre sus dos tiempos.": "With the lamp lit, the house opens both its times to her.",
+ "Arriba, en el corredor de los retratos, una familia la mira desde un cuadro: Aurelio, Mercedes y una nena con una cinta celeste.": "Upstairs, in the portrait corridor, a family watches her from a painting: Aurelio, Mercedes and a little girl with a pale blue ribbon.",
+ "Isabel murió en 1909. Dejó instrucciones escondidas, como hacen los chicos: en un dibujo, en un teatrito, en una canción.": "Isabel died in 1909. She left hidden instructions, the way children do: in a drawing, in a toy theatre, in a song.",
+ "Sonó la caja de música, y en algún lugar de la casa Rosa gritó. Después, nada.": "The music box played, and somewhere in the house Rosa screamed. Then, nothing.",
+ "Alguien en Belle Ombre sabe más de lo que dice. Y Juana, la madre de Elena, estuvo acá antes que ella.": "Someone at Belle Ombre knows more than they say. And Juana, Elena's mother, was here before her.",
+ "Debajo del salón hay un lugar que no figura en ningún plano. De ahí viene el tic-tac.": "Beneath the drawing room there is a place that appears on no plan. That is where the ticking comes from.",
+ "Del otro lado del agua no hay casa: hay papel y tinta.": "On the other side of the water there is no house: only paper and ink.",
+ "El Reloj de Sombras retiene la tarde en que murió Isabel, y lo que lo cuida tiene la voz de Don Aurelio.": "The Clock of Shadows holds the afternoon Isabel died, and what guards it speaks with Don Aurelio's voice.",
+ "Elena lleva en el bolso la pieza que escondió su madre. Falta poco para el amanecer.": "In her bag Elena carries the piece her mother hid. Dawn is not far off.",
+ "Si levanto la luz, la casa me muestra su otro tiempo. No en todas partes: donde está quebrada.": "If I raise the light, the house shows me its other time. Not everywhere: only where it is broken.",
  "La casa que cambia de tiempo": "The house that changes time",
  "La vela en el candelabro de la biblioteca me mostró la casa abandonada, dentro de muchos años.": "The candle in the library candlestick showed me the house abandoned, many years from now.",
  "La biblioteca, con luz": "The library, with light",

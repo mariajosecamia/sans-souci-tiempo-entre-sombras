@@ -8,6 +8,7 @@ import { ENDINGS } from '../src/narrative/endings';
 import { DIALOGS, SPEAKERS } from '../src/dialogue/dialogues';
 import { ROOMS } from '../src/data/rooms';
 import { MYSTERIES } from '../src/narrative/clues';
+import { INTERLUDES } from '../src/narrative/interludes';
 import { playToClockRoom } from './sim';
 
 /** Textos que no cambian entre idiomas (nombres propios, notas musicales). */
@@ -28,6 +29,7 @@ describe('inglés', () => {
       for (const o of n.options ?? []) texts.push(o.text);
     }
     for (const s of Object.values(SPEAKERS)) texts.push(s.name);
+    for (const i of INTERLUDES) texts.push(...i.text);
     for (const m of MYSTERIES) { texts.push(m.title); for (const c of m.clues) texts.push(c.text, c.where); }
     for (const r of Object.values(ROOMS)) { texts.push(r.name); for (const h of r.hotspots) if (typeof h.name === 'string') texts.push(h.name); }
     expect(missing(texts)).toEqual([]);

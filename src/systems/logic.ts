@@ -77,7 +77,9 @@ export function combine(a: string, b: string, s: GameState): Effect[] {
       return [{ t: 'sfx', id: 'pour' }, { t: 'take', item: 'quinque' }, { t: 'take', item: 'querosen' }, { t: 'give', item: 'quinque_cargado' }, say('El querosén entra en el depósito con un gorgoteo. Alcanza justo.')];
     case 'fosforos+quinque_cargado':
       return [{ t: 'sfx', id: 'match' }, { t: 'take', item: 'quinque_cargado' }, { t: 'give', item: 'quinque_encendido' }, { t: 'flag', k: 'quinqueLit' },
-        say('La mecha prende. La luz no es amarilla: es gris verdosa, como la luz debajo del agua. Y las paredes… tiemblan.'), { t: 'note', id: 'fractura' }];
+        say('La mecha prende. La luz no es amarilla: es gris verdosa, como la luz debajo del agua. Y las paredes… tiemblan.'), { t: 'note', id: 'fractura' },
+        { t: 'event', id: 'era_unlocked' },
+        say('Si levanto la luz, la casa me muestra su otro tiempo. No en todas partes: donde está quebrada.')];
     case 'fosforos+quinque':
       return [say('Está seco. Primero necesita querosén.')];
     case 'cinta+dibujo_isabel':

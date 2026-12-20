@@ -8,6 +8,8 @@ import { PAINTED, plateKey, OVERLAY_PROPS, type Plate } from '../data/painted';
 import { t, L } from '../i18n/i18n';
 import { interact, combine, inspectItem, visibleHotspots, hotspotName, verbsFor, eraOf, settleEra, eraToggleAvailable } from '../systems/logic';
 import { foundClues, MYSTERIES } from '../narrative/clues';
+import { INTERLUDES } from '../narrative/interludes';
+import { chapterOf, CHAPTERS } from '../narrative/journal';
 import { renderRoom, RenderedRoom } from '../art/render';
 import { buildSheet, buildSombra, buildCrow, ANIMS, FRAME_W, FRAME_H, FOOT_Y, Sheet } from '../art/sprites';
 import { ELENA_FRAMES, ELENA_FW, ELENA_FH, ELENA_FOOT, ELENA_FIG_H } from '../art/elenaFrames';
@@ -862,6 +864,7 @@ export class WorldScene extends Phaser.Scene {
 
   async toggleEra(): Promise<void> {
     if (this.running || !this.eraAvailable()) return;
+    this.ui.erabtn.classList.remove('nuevo');
     const to: Era = this.s.era === '1920' ? 'abandono' : '1920';
     await this.chain([{ t: 'anim', anim: 'use' }, { t: 'era', era: to }]);
   }
@@ -892,6 +895,7 @@ export class WorldScene extends Phaser.Scene {
     this.ui.showLabel(null);
     const sig = this.visualSig();
     const cluesBefore = new Set(foundClues(this.s));
+    const chapterBefore = chapterOf(this.s);
     try {
       await this.runEffects(effects);
     } finally {
@@ -906,6 +910,9 @@ export class WorldScene extends Phaser.Scene {
     this.ui.setRoom(this.room.name, this.s);
     this.refreshEraButton();
     Save.save(this.s, 'auto');
+    // avanzó la historia: transición de capítulo (una sola vez por capítulo)
+    const ch = chapterOf(this.s);
+    if (ch > chapterBefore && !this.s.flags[`cap${ch}`]) await this.playInterlude(ch);
     // pista nueva: aviso con el misterio al que pertenece (se ve en el diario, "Pistas reunidas")
     const fresh = foundClues(this.s).filter((c) => !cluesBefore.has(c));
     const m = fresh.length ? MYSTERIES.find((x) => x.id === fresh[0].split(':')[0]) : undefined;
@@ -1049,6 +1056,15 @@ export class WorldScene extends Phaser.Scene {
         await this.delay(950);
         break;
       }
+      // el quinqué se enciende por primera vez: el botón del otro tiempo aparece y brilla hasta que se usa
+      case 'era_unlocked': {
+        audio.sfx('light');
+        this.cameras.main.flash(500, 200, 214, 190);
+        this.refreshEraButton();
+        this.ui.erabtn.classList.add('nuevo');
+        await this.delay(600);
+        break;
+      }
       case 'era_return': this.cameras.main.flash(500, 216, 200, 169); await this.delay(300); break;
       case 'musicbox': {
         audio.playMelody(MELODY, 0.6);
@@ -1121,11 +1137,24 @@ export class WorldScene extends Phaser.Scene {
     return this.toTitle();
   }
 
+  /** Transición de capítulo con la historia. */
+  async playInterlude(ch: number): Promise<void> {
+    const it = INTERLUDES[ch];
+    if (!it) return;
+    this.s.flags[`cap${ch}`] = true;
+    Save.save(this.s, 'auto');
+    this.running = true; this.ui.busy = true;
+    audio.sfx('chapter');
+    await this.ui.interlude(ch, CHAPTERS[ch], it, !!this.opts.reduceMotion);
+    this.running = false; this.ui.busy = false;
+  }
+
   async startGame(s: GameState): Promise<void> {
     this.tweens.killTweensOf(this.cameras.main);
     this.s = s;
     this.titleMode = false;
     await this.fadeOut(600);
+    if (!this.s.flags.cap0 && !this.s.flags.introDone) await this.playInterlude(0);
     this.ui.hud(true);
     this.ui.renderInventory(this.s);
     await this.loadRoom(this.s.room, this.s.pos, false);

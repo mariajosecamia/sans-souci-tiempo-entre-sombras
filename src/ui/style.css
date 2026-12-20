@@ -322,3 +322,28 @@ body.big #say .text { font-size: calc(var(--u)*42); }
 .puzzle .clues h3 { font-size: calc(var(--u)*28); }
 .puzzle .journal.clues { display: block; min-height: 0; }
 .puzzle .journal.clues .entry { margin-bottom: calc(var(--u)*8); }
+
+/* la primera vez que aparece el botón del otro tiempo, late con la luz del quinqué */
+#erabtn.nuevo { animation: eraLate 1.6s ease-in-out infinite; }
+@keyframes eraLate { 0%, 100% { box-shadow: 0 0 0 0 rgba(216,200,169,0); } 50% { box-shadow: 0 0 calc(var(--u)*36) calc(var(--u)*12) rgba(216,200,169,.75); } }
+
+/* transición de capítulo: la misma lámina en dos tiempos, que se funden con un paneo lento */
+.interlude { position: absolute; inset: 0; background: #0e0c0a; z-index: 60; overflow: hidden; animation: fade 1.2s; }
+.interlude.out { transition: opacity .9s; opacity: 0; }
+.interlude .film { position: absolute; inset: 0; }
+.interlude .shot { position: absolute; inset: -6%; width: 112%; height: 112%; object-fit: cover; opacity: 0; }
+.interlude .shot.s0 { animation: shotIn 2.5s .3s forwards, pan 16s linear forwards; }
+.interlude .shot.s1 { animation: shotIn 4s 6s forwards, pan 16s linear forwards; }
+.interlude.mv-in .shot { animation-name: shotIn, push; }
+.interlude.mv-left .shot { animation-name: shotIn, panL; }
+.interlude.still .shot { animation-name: shotIn !important; animation-duration: 1s !important; }
+@keyframes shotIn { to { opacity: .55; } }
+@keyframes pan { from { transform: translateX(-3%); } to { transform: translateX(3%); } }
+@keyframes panL { from { transform: translateX(3%); } to { transform: translateX(-3%); } }
+@keyframes push { from { transform: scale(1); } to { transform: scale(1.08); } }
+.interlude .veil { position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 50%, rgba(14,12,10,.25), rgba(14,12,10,.92) 78%), linear-gradient(to bottom, rgba(14,12,10,.2), rgba(14,12,10,.75)); }
+.interlude .words { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 0 12%; color: var(--paper); }
+.interlude .cap { font-family: var(--fell); font-style: italic; color: #c9b78f; font-size: calc(var(--u)*34); opacity: 0; animation: fade 1.4s .6s forwards; }
+.interlude h1 { font-family: var(--fell); font-weight: normal; font-size: calc(var(--u)*84); margin: calc(var(--u)*6) 0 calc(var(--u)*34); opacity: 0; animation: fade 1.6s 1s forwards; text-shadow: 0 calc(var(--u)*4) calc(var(--u)*20) #000; }
+.interlude p { font-size: calc(var(--u)*34); line-height: 1.5; max-width: calc(var(--u)*1150); margin: calc(var(--u)*8) 0; opacity: 0; animation: fade 2s forwards; text-shadow: 0 calc(var(--u)*2) calc(var(--u)*12) #000; }
+.interlude .skip { position: absolute; right: 6%; bottom: 7%; opacity: 0; animation: fade 1s forwards; }
