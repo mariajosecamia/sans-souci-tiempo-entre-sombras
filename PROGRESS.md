@@ -25,6 +25,14 @@ Ale eligió la fachada en abandono pintada como referencia de todo el juego. Los
 - Anselmo, Rosa, Mercedes e Isabel pintados, con parpadeo y retratos pintados.
 - Láminas del invernadero, cuarto de Isabel, sótano y sala del reloj. Objetos pintados que se toman se tapan con un retazo (`inPaint` en `painted.ts`).
 
+## v0.4 (2026-12-20): QA de jugabilidad e historia
+- Arreglos del QA: el texto de los finales se veía invisible; escalas de Elena medidas por sala (hall, biblioteca, estudio, jardín, invernadero, corredor, cuarto de Isabel); Elena entra al jardín por el camino; el parpadeo mueve sólo los ojos (`tools/eyefix.py`); sustos con sonido propio y gritos más fuertes; tecla del hall sin "mosquito"; textos más claros.
+- Mapa de pistas: cada misterio junta sus pistas (diario → "Pistas", marcas ✶/? en el mapa, "Lo que sé" dentro de cada acertijo, aviso "Pista nueva"). `src/narrative/clues.ts`.
+- Transiciones de capítulo: pantalla negra con el avance de la historia sobre láminas animadas (`src/narrative/interludes.ts`).
+- Al encender el quinqué se ilumina el botón del otro tiempo.
+- Elena responde con frases propias al usar objetos donde no van (`src/data/responses.ts`).
+- La cámara como mecánica: cinco lugares guardan una placa revelada (reloj, teatrito, piano, pared del sótano, retrato de familia) con pistas extra opcionales.
+
 ## Siguiente
 - Las 11 salas ya usan láminas pintadas en todas sus épocas. Falta el portón abierto.
 
