@@ -347,3 +347,5 @@ body.big #say .text { font-size: calc(var(--u)*42); }
 .interlude h1 { font-family: var(--fell); font-weight: normal; font-size: calc(var(--u)*84); margin: calc(var(--u)*6) 0 calc(var(--u)*34); opacity: 0; animation: fade 1.6s 1s forwards; text-shadow: 0 calc(var(--u)*4) calc(var(--u)*20) #000; }
 .interlude p { font-size: calc(var(--u)*34); line-height: 1.5; max-width: calc(var(--u)*1150); margin: calc(var(--u)*8) 0; opacity: 0; animation: fade 2s forwards; text-shadow: 0 calc(var(--u)*2) calc(var(--u)*12) #000; }
 .interlude .skip { position: absolute; right: 6%; bottom: 7%; opacity: 0; animation: fade 1s forwards; }
+/* los avisos van abajo, sobre el estuche: arriba tapaban el cuadro de diálogo */
+#toast { top: auto; bottom: calc(var(--u)*200); }
